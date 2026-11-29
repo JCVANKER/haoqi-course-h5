@@ -196,9 +196,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
    ⚠️ 每张卡必须在 HTML 上写 style="--ar:0.5609"（= 图片宽÷高，用 Python/PIL 量）。
       没写 --ar 的卡会退回 .8 兜底比例，看起来就是"宽度不对"。
    ⚠️ 行高硬上限 190px：有张图比例 2.05，行高 × 2.05 一旦超过屏宽 390 就永远看不全。*/
-.gallery{position:relative;margin:2px 0 22px;--glh:180px;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%);
-          mask-image:linear-gradient(90deg,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)}
+.gallery{position:relative;margin:2px 0 14px;--glh:180px;overflow:hidden}
+/* ⚠️ 不要给 .gallery 加 mask-image 淡出：部分 webview（钉钉/微信）按 luminance 解析，
+   黑色 = 全透明 → 整个画廊直接消失，只剩一块 180px 的空白。2026-11-15 已踩过。*/
 .gl-track{display:flex;width:max-content;animation:glMove 38s linear infinite;will-change:transform}
 .gl-track.paused{animation-play-state:paused}
 @keyframes glMove{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
@@ -723,22 +723,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .qlive .qgo:active{transform:scale(.985)}
 @keyframes qliveRing{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.22)}
   50%{box-shadow:0 4px 12px rgba(0,0,0,.22),0 0 0 7px rgba(255,214,138,.15)}}
-/* 2026-09-29 改为**全宽吸底条**（Vincent 定的文案「今晚19:00官方直播 · 专享权益 ↓」较长，
-   右下角小胶囊装不下；全宽条也更像行动按钮，全程跟着不用滑到底） */
-.qlivebar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;
-  display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;border:0;cursor:pointer;
-  background:linear-gradient(135deg,#C1372F 0%,#A82A26 55%,#7A1622 100%);color:#FFF6E8;
-  border-radius:26px;padding:12px 16px;font-size:14px;font-weight:800;letter-spacing:.02em;
-  box-shadow:0 8px 22px rgba(122,22,34,.38);
-  opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .32s ease,visibility 0s linear .32s}
-.qlivebar .dot{width:6px;height:6px;border-radius:50%;background:#FFD98A;flex:none}
-/* ★ 只在报价版「最后一页」出现：body.has-live.at-live（at-live 由 setActive 按当前页开关） */
-body.has-live.at-live .qlivebar{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s;
-  animation:qlivePulse 2.2s ease-in-out infinite}
-/* 只有最后一页底部要多留胶囊的高度，免得压住正文最后一行 */
-body.has-live.at-live .sbody{padding-bottom:96px}
-@keyframes qlivePulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .qlive-tip{position:fixed;left:50%;bottom:100px;transform:translate(-50%,10px);z-index:200;
   background:rgba(42,26,18,.94);color:#FFF6E8;font-size:13px;font-weight:700;line-height:1.6;
   padding:11px 16px;border-radius:12px;opacity:0;transition:opacity .28s,transform .28s;
@@ -806,9 +790,6 @@ html{scroll-behavior:smooth;scroll-padding-top:0}
 .rv-item,.rv-item.rv-in{opacity:1;transform:none;transition:none}
 .slide.in .stat,.slide.in .col,.slide.in .dgrid>div,.slide.in .hgrid>div{animation:none;opacity:1;transform:none}
 .arrow,.swipehint{display:none!important}
-.qlivebar{max-width:712px;margin:auto}
-body.has-live.past-cover .qlivebar{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
-body.has-live .deck{padding-bottom:88px}
 .chapter-end{font-size:14px;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
 .chapter-end a{color:var(--blue);text-underline-offset:4px}
 @media(min-width:800px){.cover{padding:48px max(32px,calc((100vw - 960px)/2))}.nav-page{font-size:13px}.nav-brand .brand-logo{width:220px}.sbody{padding:72px 24px}}
@@ -891,7 +872,6 @@ body.has-live .deck{padding-bottom:88px}
 .qlive strong.value-detail{color:#FFF3DC}
 .qlive .qclock:active,.qlive .qclock.is-pressed{animation:none;transform:translateY(2px) scale(.9);box-shadow:inset 0 3px 7px rgba(90,41,8,.3),0 1px 3px rgba(0,0,0,.18)}
 @media(prefers-reduced-motion:reduce){.qlive .qclock:active,.qlive .qclock.is-pressed{transform:none}}
-
 .course-system-video{display:block;width:100%;height:auto;margin-top:28px;aspect-ratio:16/9;background:#241a16;border-radius:12px}
 </style>
 </head>
@@ -1067,7 +1047,7 @@ body.has-live .deck{padding-bottom:88px}
           <div><div class="n">16<small style="font-size:12px">名</small></div><div class="t">保送清北 / 新国立</div></div>
         </div>
 
-        <div style="height:16px"></div>
+        <div style="height:6px"></div>
         <!-- 循环滚动画廊（45 张品牌物料）-->
         <div class="gallery" data-gallery>
           <div class="gl-track" style="animation-duration:132s">
@@ -1350,9 +1330,6 @@ body.has-live .deck{padding-bottom:88px}
 </script>
 
 
-<!-- 常驻直播入口胶囊（仅报价版显示，见 has-live） -->
-
-
 <script>
 /* 直播间入口：**不做任何外链跳转**（每期入口不同，统一口径就是让家长找班主任）→
    点第 09 页的直播卡按钮 / 右下角胶囊，都只弹一句明确交代，别让家长以为按钮坏了 */
@@ -1371,7 +1348,7 @@ body.has-live .deck{padding-bottom:88px}
   function openLive(){
     toast('今晚19:00直播，入口由班主任老师提供，请查看老师发送的开播通知。');
   }
-  var a = document.getElementById('qLiveBtn'), b = document.getElementById('qLiveBar');
+  var a = document.getElementById('qLiveBtn');
   if(a) a.addEventListener('click', openLive);
 
 })();
@@ -1432,15 +1409,6 @@ body.has-live .deck{padding-bottom:88px}
   window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(sync)}},{passive:true});
   window.addEventListener('resize',sync);
   document.querySelector('[data-start]').addEventListener('click',function(){slides[0].scrollIntoView({behavior:'instant'})});
-  var bar=document.getElementById('qLiveBar');
-  if(bar){
-    bar.textContent='今晚19:00官方直播 · 专享权益 ↓';
-    // The course details remain usable while a real contact destination is being supplied.
-    bar.addEventListener('click',function(){
-      var quote=document.getElementById('slideQuote');
-      if(quote) quote.scrollIntoView({behavior:'instant'});
-    });
-  }
   sync();
 })();
 
@@ -1665,6 +1633,25 @@ body.has-live .deck{padding-bottom:88px}
     chime();
   })});
 })();
+</script>
+<!-- PV/UV 统计（自建：/t → CloudBase 云函数 hqstat，数据在自己账号里）2026-11-16 -->
+<script>
+(function(){try{
+  if(navigator.doNotTrack==='1'||/[?&]notrack=1/.test(location.search))return;
+  var p=location.pathname.replace(/index\.html$/i,'').replace(/\/+$/,'');
+  var M={'':'py-root','/python':'python','/rocket':'rocket','/moon':'moon','/talent':'talent','/yucai':'yucai'};
+  var s=M[p]||'other';
+  var m=/(^|[?&])price=1(&|$)/.test(location.search)?'1':'0';
+  var v='';
+  try{v=localStorage.getItem('hq_vid')||''}catch(e){}
+  if(!v){var ck=(' '+document.cookie).match(/ hq_vid=([A-Za-z0-9_-]+)/);if(ck)v=ck[1]}
+  if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  try{localStorage.setItem('hq_vid',v)}catch(e){}
+  if(document.cookie.indexOf('hq_vid=')<0){document.cookie='hq_vid='+v+';path=/;max-age=31536000;SameSite=Lax'}
+  var ref='';try{ref=document.referrer?document.referrer.split('/')[2]||'':''}catch(e){}
+  var q='/t?s='+s+'&m='+m+'&v='+v+(ref?'&r='+encodeURIComponent(ref):'')+'&_='+Date.now();
+  setTimeout(function(){var i=new Image(1,1);i.referrerPolicy='no-referrer';i.src=q},0);
+}catch(e){}})();
 </script>
 <script>
 (function(){
